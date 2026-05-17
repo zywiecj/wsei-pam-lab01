@@ -22,6 +22,10 @@
             android:exported="false" />
 
         <activity
+            android:name="pl.wsei.pam.lab03.Lab03Activity"
+            android:exported="false" />
+
+        <activity
             android:name="pl.wsei.pam.MainActivity"
             android:exported="true">
             <intent-filter>
