@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Lab01</string>
+    <string name="lab01_button">Lab01</string>
+    <string name="lab02_button">Lab02</string>
 </resources>
