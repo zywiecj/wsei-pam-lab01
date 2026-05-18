@@ -1,8 +1,17 @@
 package pl.wsei.pam.lab06
 
+import android.Manifest
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,6 +27,7 @@ import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,13 +48,30 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.coroutines.launch
+import pl.wsei.pam.lab06.data.AppContainer
 import pl.wsei.pam.lab06.data.LocalDateConverter
 import java.time.format.DateTimeFormatter
 
 class Lab06Activity : ComponentActivity() {
+
+    companion object {
+        lateinit var container: AppContainer
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        createNotificationChannel()
+        container = (this.application as TodoApplication).container
+
+        // Test: alarm 2 sekundy po starcie aktywności
+        scheduleAlarm(2_000)
+
         setContent {
             MaterialTheme {
                 Surface(
@@ -56,18 +83,59 @@ class Lab06Activity : ComponentActivity() {
             }
         }
     }
+
+    private fun createNotificationChannel() {
+        val name = "Lab06 channel"
+        val descriptionText = "Lab06 is channel for notifications for approaching tasks."
+        val importance = NotificationManager.IMPORTANCE_DEFAULT
+        val channel = NotificationChannel(channelID, name, importance).apply {
+            description = descriptionText
+        }
+        val notificationManager: NotificationManager =
+            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.createNotificationChannel(channel)
+    }
+
+    fun scheduleAlarm(time: Long) {
+        val intent = Intent(applicationContext, NotificationBroadcastReceiver::class.java)
+        intent.putExtra(titleExtra, "Deadline")
+        intent.putExtra(messageExtra, "Zbliża się termin zakończenia zadania")
+
+        val pendingIntent = PendingIntent.getBroadcast(
+            applicationContext,
+            notificationID,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        val alarmManager = getSystemService(ALARM_SERVICE) as AlarmManager
+        alarmManager.setExactAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            System.currentTimeMillis() + time,
+            pendingIntent
+        )
+    }
 }
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun MainScreen() {
     val navController = rememberNavController()
+
+    val postNotificationPermission =
+        rememberPermissionState(permission = Manifest.permission.POST_NOTIFICATIONS)
+    LaunchedEffect(key1 = true) {
+        if (!postNotificationPermission.status.isGranted) {
+            postNotificationPermission.launchPermissionRequest()
+        }
+    }
+
     NavHost(navController = navController, startDestination = "list") {
         composable("list") { ListScreen(navController = navController) }
         composable("form") { FormScreen(navController = navController) }
     }
 }
-
-// === Ekran listy ===
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -151,8 +219,6 @@ fun ListItem(item: TodoTask, modifier: Modifier = Modifier) {
     }
 }
 
-// === Ekran formularza ===
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormScreen(
@@ -217,7 +283,6 @@ fun TodoTaskInputForm(
     onValueChange: (TodoTaskForm) -> Unit = {},
     enabled: Boolean = true
 ) {
-    // Tytuł
     Text("Tytuł zadania", fontWeight = FontWeight.Bold)
     TextField(
         value = item.title,
@@ -228,7 +293,6 @@ fun TodoTaskInputForm(
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    // DatePicker
     val datePickerState = rememberDatePickerState(
         initialDisplayMode = DisplayMode.Picker,
         yearRange = IntRange(2000, 2030),
@@ -267,7 +331,6 @@ fun TodoTaskInputForm(
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    // Checkbox isDone
     Row(verticalAlignment = Alignment.CenterVertically) {
         Checkbox(
             checked = item.isDone,
@@ -278,7 +341,6 @@ fun TodoTaskInputForm(
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    // RadioButton priorytet
     Text("Priorytet", fontWeight = FontWeight.Bold)
     Column {
         Priority.entries.forEach { priority ->
@@ -301,8 +363,6 @@ fun TodoTaskInputForm(
         }
     }
 }
-
-// === TopAppBar ===
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -330,22 +390,27 @@ fun AppTopBar(
             }
         },
         actions = {
-            if (route !== "form") {
-                OutlinedButton(onClick = onSaveClick) {
-                    Text(text = "Zapisz", fontSize = 18.sp)
+            if (showBackIcon) {
+                // Ekran Form: Settings (test powiadomienia) + Home
+                IconButton(onClick = {
+                    Lab06Activity.container.notificationHandler.showSimpleNotification()
+                }) {
+                    Icon(imageVector = Icons.Default.Settings, contentDescription = "Test notification")
+                }
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(imageVector = Icons.Default.Home, contentDescription = "")
                 }
             } else {
-                IconButton(onClick = { }) {
-                    Icon(imageVector = Icons.Default.Settings, contentDescription = "")
-                }
-                IconButton(onClick = { }) {
-                    Icon(imageVector = Icons.Default.Home, contentDescription = "")
+                // Ekran List: Zapisz (placeholder)
+                OutlinedButton(onClick = onSaveClick) {
+                    Text(text = "Zapisz", fontSize = 18.sp)
                 }
             }
         }
     )
 }
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Preview(showBackground = true)
 @Composable
 fun MainScreenPreview() {

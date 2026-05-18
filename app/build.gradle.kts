@@ -45,6 +45,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.11.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+    implementation("com.google.accompanist:accompanist-permissions:0.34.0")
 
     // === Jetpack Compose (z Lab 6) ===
     implementation("androidx.activity:activity-compose:1.8.2")
