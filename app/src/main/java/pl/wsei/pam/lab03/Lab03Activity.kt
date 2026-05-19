@@ -25,10 +25,7 @@ class Lab03Activity : AppCompatActivity() {
     private lateinit var completionPlayer: MediaPlayer
     private lateinit var negativePlayer: MediaPlayer
 
-    // Pole decydujące czy dźwięk jest włączony (sterowane menu)
     private var isSound: Boolean = true
-
-    // Flaga blokująca klikanie nowych kart w trakcie animacji niedopasowanej pary
     private var isBoardLocked: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,22 +57,19 @@ class Lab03Activity : AppCompatActivity() {
                 GameStates.Match -> {
                     e.tiles.forEach { it.revealed = true }
                     if (isSound) completionPlayer.start()
-                    // Animacja pasujących kart - każda osobno z lekkim opóźnieniem
                     e.tiles.forEach { tile ->
                         animatePairedButton(tile.button) {
-                            // po animacji nie odkrywamy kart z powrotem - są dopasowane
                         }
                     }
                 }
                 GameStates.NoMatch -> {
-                    // Blokujemy planszę żeby gracz nie klikał w trakcie animacji
+                    // blokujemy planszę aby uniknąć kliknięcia trzeciej karty w trakcie animacji
                     isBoardLocked = true
                     setBoardEnabled(false)
 
                     e.tiles.forEach { it.revealed = true }
                     if (isSound) negativePlayer.start()
 
-                    // Animacja "wahania" dla niedopasowanych - po jej zakończeniu zakrywamy
                     animateMismatchedButtons(e.tiles.map { it.button }) {
                         runOnUiThread {
                             e.tiles.forEach { it.revealed = false }
@@ -113,8 +107,6 @@ class Lab03Activity : AppCompatActivity() {
         outState.putIntArray("boardState", mBoardModel.getState())
     }
 
-    // === Menu ActionBar ===
-
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.board_activity_menu, menu)
         return true
@@ -138,9 +130,6 @@ class Lab03Activity : AppCompatActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    // === Animacje ===
-
-    // Animacja pary dopasowanej: rotacja, powiększenie i zanikanie
     private fun animatePairedButton(button: ImageButton, action: () -> Unit) {
         val set = AnimatorSet()
         val random = Random()
@@ -169,12 +158,10 @@ class Lab03Activity : AppCompatActivity() {
         set.start()
     }
 
-    // Animacja pary niedopasowanej: rotacja w lewo-prawo jak "nie nie nie"
     private fun animateMismatchedButtons(buttons: List<ImageButton>, action: () -> Unit) {
         val set = AnimatorSet()
         val animators = mutableListOf<ObjectAnimator>()
         for (button in buttons) {
-            // Rotacja: 0 → 15 → -15 → 15 → -15 → 0 stopni (efekt wahania)
             val shake = ObjectAnimator.ofFloat(button, "rotation", 0f, 15f, -15f, 15f, -15f, 0f)
             shake.duration = 800
             animators.add(shake)
@@ -182,18 +169,16 @@ class Lab03Activity : AppCompatActivity() {
         set.playTogether(animators.toList())
         set.startDelay = 500
         set.addListener(object : AnimatorListener {
-            override fun onAnimationStart(animation: Animator) {}
             override fun onAnimationEnd(animation: Animator) {
                 action()
             }
+            override fun onAnimationStart(animation: Animator) {}
             override fun onAnimationCancel(animation: Animator) {}
             override fun onAnimationRepeat(animation: Animator) {}
         })
         set.start()
     }
 
-    // Włącza/wyłącza klikanie wszystkich kart - ważne by gracz nie mógł
-    // klikać 3. karty w trakcie animacji niedopasowanej pary
     private fun setBoardEnabled(enabled: Boolean) {
         for (i in 0 until mBoard.childCount) {
             mBoard.getChildAt(i).isEnabled = enabled

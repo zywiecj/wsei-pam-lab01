@@ -7,7 +7,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import pl.wsei.pam.lab01.R
 
-// Odbiera intencję od AlarmManagera i wysyła powiadomienie
+// odbiera intencję od AlarmManagera i wysyła powiadomienie
 class NotificationBroadcastReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         val notification = NotificationCompat.Builder(context, channelID)

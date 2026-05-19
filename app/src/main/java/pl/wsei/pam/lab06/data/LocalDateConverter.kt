@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-// Room nie umie z natywki zapisywać LocalDate w SQLite, więc konwertujemy do String
+// room nie umie z natywki zapisywać LocalDate w SQLit wiec konwertujemy do String
 class LocalDateConverter {
     companion object {
         const val pattern = "yyyy-MM-dd"

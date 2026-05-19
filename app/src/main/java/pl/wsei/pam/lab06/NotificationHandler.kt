@@ -5,7 +5,7 @@ import android.content.Context
 import androidx.core.app.NotificationCompat
 import pl.wsei.pam.lab01.R
 
-// Klasa odpowiedzialna za wysyłanie powiadomień natychmiastowych
+//  wysyłanie powiadomień natychmiastowych
 class NotificationHandler(private val context: Context) {
     private val notificationManager =
         context.getSystemService(NotificationManager::class.java)

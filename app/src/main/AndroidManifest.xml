@@ -2,7 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Zgody na powiadomienia i alarmy -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
@@ -21,6 +20,10 @@
 
         <activity
             android:name="pl.wsei.pam.lab01.Lab01Activity"
+            android:exported="false" />
+
+        <activity
+            android:name="pl.wsei.pam.lab01.Lab02BActivity"
             android:exported="false" />
 
         <activity
@@ -44,7 +47,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Odbiorca alarmów - wysyła powiadomienie po wystrzeleniu alarmu -->
         <receiver
             android:name="pl.wsei.pam.lab06.NotificationBroadcastReceiver"
             android:enabled="true"

@@ -69,7 +69,7 @@ class Lab06Activity : ComponentActivity() {
         createNotificationChannel()
         container = (this.application as TodoApplication).container
 
-        // Test: alarm 2 sekundy po starcie aktywności
+        // do testu  alarm 2 sekundy po starcie aktywności
         scheduleAlarm(2_000)
 
         setContent {
@@ -391,7 +391,7 @@ fun AppTopBar(
         },
         actions = {
             if (showBackIcon) {
-                // Ekran Form: Settings (test powiadomienia) + Home
+                //
                 IconButton(onClick = {
                     Lab06Activity.container.notificationHandler.showSimpleNotification()
                 }) {

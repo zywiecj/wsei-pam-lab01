@@ -2,7 +2,8 @@
 <resources>
     <string name="app_name">Lab01</string>
     <string name="lab01_button">Lab01</string>
-    <string name="lab02_button">Lab02</string>
+    <string name="lab02_button">Lab03 (Memory)</string>
+    <string name="lab02b_button">Lab02 (Testuj+Pasek)</string>
     <string name="lab06_button">Lab06</string>
     <string name="board_activity_menu_sound">Dźwięk</string>
 </resources>

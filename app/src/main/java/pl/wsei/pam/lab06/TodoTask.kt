@@ -8,7 +8,7 @@ enum class Priority {
     High, Medium, Low
 }
 
-// Encja Room: każdy obiekt = 1 wiersz w tabeli "tasks"
+// encje: każdy obiekt = 1 wiersz w tabeli "tasks"
 @Entity(tableName = "tasks")
 data class TodoTask(
     @PrimaryKey(autoGenerate = true)
@@ -19,8 +19,8 @@ data class TodoTask(
     val priority: Priority = Priority.Low
 )
 
-// Mock data - na początek żeby coś było widać
-// Po dodaniu Room ten kod zostanie zastąpiony danymi z bazy
+// mock data - na początek żeby coś było widać
+// po dodaniu Room ten kod zostanie zastąpiony danymi z bazy
 fun todoTasks(): List<TodoTask> {
     return listOf(
         TodoTask(1, "Programming", LocalDate.of(2024, 4, 18), false, Priority.Low),

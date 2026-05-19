@@ -19,6 +19,14 @@
         android:onClick="onClickMainBtnRunLab01" />
 
     <Button
+        android:id="@+id/mainBtnRunLab02B"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        android:text="@string/lab02b_button"
+        android:onClick="onClickMainBtnRunLab02B" />
+
+    <Button
         android:id="@+id/mainBtnRunLab02"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

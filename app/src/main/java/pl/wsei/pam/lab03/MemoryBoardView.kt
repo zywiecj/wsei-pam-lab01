@@ -29,29 +29,32 @@ class MemoryBoardView(
     private val deckResource: Int = R.drawable.deck
     private var onGameChangeStateListener: (MemoryGameEvent) -> Unit = { _ -> }
     private val matchedPair: Stack<Tile> = Stack()
-    private val logic: MemoryGameLogic = MemoryGameLogic(cols * rows / 2)
+    private val logic: MemoryGameLogic = MemoryGameLogic((cols * rows) / 2)
 
     init {
-        val pairCount = cols * rows / 2
+        val totalCells = cols * rows
+        val pairCount = totalCells / 2
+        val hasOddCard = totalCells % 2 != 0
 
-        // Lista ikon do wykorzystania: jeśli mamy mniej unikalnych ikon niż par,
-        // niektóre ikony się powtórzą (większe plansze, np. 6x6 = 18 par a my mamy 9 ikon)
-        val baseIcons: List<Int> = if (icons.size >= pairCount) {
-            icons.subList(0, pairCount)
+        val baseIcons: List<Int> = if (icons.size >= pairCount + (if (hasOddCard) 1 else 0)) {
+            icons.subList(0, pairCount + (if (hasOddCard) 1 else 0))
         } else {
-            List(pairCount) { idx -> icons[idx % icons.size] }
+            List(pairCount + (if (hasOddCard) 1 else 0)) { idx -> icons[idx % icons.size] }
         }
 
         val shuffledIcons: MutableList<Int> = mutableListOf<Int>().also {
-            it.addAll(baseIcons)
-            it.addAll(baseIcons)
+            it.addAll(baseIcons.subList(0, pairCount))
+            it.addAll(baseIcons.subList(0, pairCount))
+            if (hasOddCard) {
+                it.add(baseIcons[pairCount])
+            }
             it.shuffle()
         }
 
         var iconIndex = 0
         for (row in 0 until rows) {
             for (col in 0 until cols) {
-                if (iconIndex >= shuffledIcons.size) break // dla nieparzystych plansz
+                if (iconIndex >= shuffledIcons.size) break
                 val btn = ImageButton(gridLayout.context).also {
                     it.tag = "${row}x${col}"
                     val layoutParams = GridLayout.LayoutParams()

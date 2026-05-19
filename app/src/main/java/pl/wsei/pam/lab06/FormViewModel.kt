@@ -8,21 +8,21 @@ import pl.wsei.pam.lab06.data.LocalDateConverter
 import pl.wsei.pam.lab06.data.TodoTaskRepository
 import java.time.LocalDate
 
-// ViewModel formularza nowego zadania
+// vm formularza
 class FormViewModel(private val repository: TodoTaskRepository) : ViewModel() {
 
-    // Stan UI formularza - aktualizowany przy każdej zmianie pola
+    // stan ui, leci update przy kazdej zmianie pola
     var todoTaskUiState by mutableStateOf(TodoTaskUiState())
         private set
 
-    // Zapis nowego zadania - wywoływane przy kliknięciu "Zapisz"
+    // zapis - klik w zapisz
     suspend fun save() {
         if (validate()) {
             repository.insertItem(todoTaskUiState.todoTask.toTodoTask())
         }
     }
 
-    // Aktualizacja stanu po zmianie wartości w polu formularza
+    // user cos wpisal w pole - update stanu
     fun updateUiState(todoTaskForm: TodoTaskForm) {
         todoTaskUiState = TodoTaskUiState(
             todoTask = todoTaskForm,
@@ -30,7 +30,7 @@ class FormViewModel(private val repository: TodoTaskRepository) : ViewModel() {
         )
     }
 
-    // Walidacja: tytuł nie może być pusty
+    // tytul nie moze byc pusty i tyle
     private fun validate(uiState: TodoTaskForm = todoTaskUiState.todoTask): Boolean {
         return with(uiState) {
             title.isNotBlank()
@@ -38,14 +38,12 @@ class FormViewModel(private val repository: TodoTaskRepository) : ViewModel() {
     }
 }
 
-// Stan UI formularza
 data class TodoTaskUiState(
     var todoTask: TodoTaskForm = TodoTaskForm(),
     val isValid: Boolean = false
 )
 
-// Klasa formularza - reprezentacja danych w postaci jaką potrzebuje UI
-// (deadline jako Long bo DatePicker zwraca milisekundy, priority jako String bo RadioButton)
+// to co siedzi w ui, deadline jako long bo datepicker tak zwraca, priority string bo radiobutton
 data class TodoTaskForm(
     val id: Int = 0,
     val title: String = "",
@@ -54,7 +52,7 @@ data class TodoTaskForm(
     val priority: String = Priority.Low.name
 )
 
-// === Funkcje mapujące między TodoTask a TodoTaskForm ===
+// mapowania TodoTask <-> TodoTaskForm
 
 fun TodoTask.toTodoTaskUiState(isValid: Boolean = false): TodoTaskUiState = TodoTaskUiState(
     todoTask = this.toTodoTaskForm(),
